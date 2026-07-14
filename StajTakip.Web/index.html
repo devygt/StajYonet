@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>StajTakip Yönetim Paneli</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-logo">ST</div>
+
+            <div>
+                <h1>StajTakip</h1>
+                <p>Stajyer ve Görev Yönetim Sistemi</p>
+            </div>
+        </div>
+
+        <div id="apiStatus" class="api-status loading">
+            <span class="status-dot"></span>
+            API kontrol ediliyor
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="welcome">
+            <div>
+                <span class="eyebrow">YÖNETİM PANELİ</span>
+                <h2>Staj sürecini tek ekrandan yönet</h2>
+
+                <p>
+                    Stajyerleri kaydet, görev ata ve görevlerin
+                    ilerleme durumunu takip et.
+                </p>
+            </div>
+
+            <button id="refreshButton" class="button secondary">
+                Verileri Yenile
+            </button>
+        </section>
+
+        <section class="stats-grid">
+            <article class="stat-card">
+                <div class="stat-icon">👥</div>
+
+                <div>
+                    <span>Toplam Stajyer</span>
+                    <strong id="totalInterns">0</strong>
+                </div>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-icon">📋</div>
+
+                <div>
+                    <span>Toplam Görev</span>
+                    <strong id="totalTasks">0</strong>
+                </div>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-icon">⏳</div>
+
+                <div>
+                    <span>Devam Eden</span>
+                    <strong id="inProgressTasks">0</strong>
+                </div>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-icon">✅</div>
+
+                <div>
+                    <span>Tamamlanan</span>
+                    <strong id="completedTasks">0</strong>
+                </div>
+            </article>
+        </section>
+
+        <section class="form-grid">
+            <article class="panel">
+                <div class="panel-header">
+                    <div>
+                        <span class="section-label">STAJYER</span>
+                        <h3>Yeni stajyer ekle</h3>
+                    </div>
+                </div>
+
+                <form id="internForm">
+                    <div class="form-group">
+                        <label for="fullName">Ad soyad</label>
+
+                        <input
+                            id="fullName"
+                            name="fullName"
+                            type="text"
+                            placeholder="Örneğin Murat Yiğit Taşkın"
+                            maxlength="100"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">E-posta</label>
+
+                        <input
+                            id="email"
+                            name="email"
+                            type="email"
+                            placeholder="ornek@email.com"
+                            maxlength="150"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="department">Departman</label>
+
+                        <input
+                            id="department"
+                            name="department"
+                            type="text"
+                            placeholder="Backend Geliştirme"
+                            maxlength="100"
+                            required
+                        >
+                    </div>
+
+                    <button class="button primary full-width" type="submit">
+                        Stajyeri Kaydet
+                    </button>
+                </form>
+            </article>
+
+            <article class="panel">
+                <div class="panel-header">
+                    <div>
+                        <span class="section-label">GÖREV</span>
+                        <h3>Yeni görev oluştur</h3>
+                    </div>
+                </div>
+
+                <form id="taskForm">
+                    <div class="form-group">
+                        <label for="taskTitle">Görev başlığı</label>
+
+                        <input
+                            id="taskTitle"
+                            name="taskTitle"
+                            type="text"
+                            placeholder="Swagger testlerini tamamla"
+                            maxlength="150"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="taskDescription">Açıklama</label>
+
+                        <textarea
+                            id="taskDescription"
+                            name="taskDescription"
+                            placeholder="Görev detaylarını yazın"
+                            maxlength="1000"
+                            rows="3"
+                        ></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="dueDate">Bitiş tarihi</label>
+                            <input id="dueDate" name="dueDate" type="date">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="internId">Stajyer</label>
+
+                            <select
+                                id="internId"
+                                name="internId"
+                                required
+                            >
+                                <option value="">
+                                    Stajyer seçin
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button class="button primary full-width" type="submit">
+                        Görevi Oluştur
+                    </button>
+                </form>
+            </article>
+        </section>
+
+        <section class="panel table-panel">
+            <div class="panel-header">
+                <div>
+                    <span class="section-label">STAJYERLER</span>
+                    <h3>Kayıtlı stajyerler</h3>
+                </div>
+
+                <span id="internCount" class="count-badge">0 kayıt</span>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Ad Soyad</th>
+                            <th>E-posta</th>
+                            <th>Departman</th>
+                            <th>Başlangıç</th>
+                            <th>İşlem</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="internTableBody"></tbody>
+                </table>
+            </div>
+
+            <div id="internEmpty" class="empty-state">
+                Henüz stajyer kaydı bulunmuyor.
+            </div>
+        </section>
+
+        <section class="panel table-panel">
+            <div class="panel-header">
+                <div>
+                    <span class="section-label">GÖREVLER</span>
+                    <h3>Görev listesi</h3>
+                </div>
+
+                <div class="task-toolbar">
+                    <select id="statusFilter">
+                        <option value="">Tüm durumlar</option>
+                        <option value="Pending">Bekliyor</option>
+                        <option value="InProgress">Devam ediyor</option>
+                        <option value="Completed">Tamamlandı</option>
+                        <option value="Cancelled">İptal edildi</option>
+                    </select>
+
+                    <span id="taskCount" class="count-badge">0 görev</span>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Görev</th>
+                            <th>Stajyer</th>
+                            <th>Bitiş Tarihi</th>
+                            <th>Durum</th>
+                            <th>İşlem</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="taskTableBody"></tbody>
+                </table>
+            </div>
+
+            <div id="taskEmpty" class="empty-state">
+                Henüz görev bulunmuyor.
+            </div>
+        </section>
+    </main>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
